@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mashina Narxini Bashorat Qilish</title>
+</head>
+<body>
+
+    <h2>Mashina parametrlarini kiriting</h2>
+
+    <form method="POST" action="/predict">
+
+        <label>Ishlab chiqarilgan yili (Year):</label><br>
+        <input type="number" name="year" placeholder="Masalan: 2018" required><br><br>
+
+        <label>Yurgan masofasi (Mileage - km):</label><br>
+        <input type="number" name="mileage" placeholder="Masalan: 85000" required><br><br>
+
+        <label>Dvigatel hajmi (Engine Size - L):</label><br>
+        <input type="number" step="0.1" name="engine_size" placeholder="Masalan: 1.5" required><br><br>
+
+        <label>Yonilg'i turi (Fuel Type):</label><br>
+        <select name="fuel_type" required>
+            <option value="Petrol">Benzin (Petrol)</option>
+            <option value="Diesel">Dizel</option>
+            <option value="CNG">Gaz (CNG)</option>
+        </select><br><br>
+
+        <label>Uzatmalar qutisi (Transmission):</label><br>
+        <select name="transmission" required>
+            <option value="Manual">Mexanika</option>
+            <option value="Automatic">Avtomat</option>
+        </select><br><br>
+
+        <button type="submit">Predict</button>
+
+    </form>
+
+    {% if natija %}
+        <hr>
+        <h1>Prediction Result:</h1>
+        <h2>${{ natija }}</h2>
+    {% endif %}
+
+</body>
+</html>
