@@ -1,45 +1,175 @@
 <!DOCTYPE html>
-<html>
+<html lang="uz">
 <head>
-    <title>Mashina Narxini Bashorat Qilish</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avtomobil Narxini Bashorat Qilish</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; padding: 0;
+        }
+        body {
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        h2 { text-align: center; color: #1a1a1a; font-size: 24px; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 24px; }
+        .row { display: flex; gap: 16px; }
+        .input-group { flex: 1; margin-bottom: 18px; display: flex; flex-direction: column; }
+        label { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+        input, select {
+            padding: 12px;
+            border: 1px solid #e1e4e8;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: #4f46e5; background-color: #fff; }
+        
+        /* Radio tugmalarni chiroyli tugma ko'rinishiga keltirish */
+        .radio-group { display: flex; gap: 8px; }
+        .radio-group input[type="radio"] { display: none; }
+        .radio-group label {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #e1e4e8;
+            background: #f9fafb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 0;
+            transition: 0.2s;
+        }
+        .radio-group input[type="radio"]:checked + label {
+            background: #eef2ff;
+            border-color: #6366f1;
+            color: #4338ca;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #4338ca; }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 8px;
+            text-align: center;
+            color: #065f46;
+        }
+        .result-box span { font-size: 26px; font-weight: bold; }
+
+        .info-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
 
-    <h2>Mashina parametrlarini kiriting</h2>
+    <div class="card">
+        <h2>Avtomobil Narxini Kalkulyatori</h2>
+        <p class="subtitle">Sun'iy intellekt modeli yordamida mashina narxini bashorat qilish tizimi</p>
 
-    <form method="POST" action="/predict">
+        <form action="/" method="POST">
+            <div class="row">
+                <div class="input-group">
+                    <label>Ishlab chiqarilgan yili</label>
+                    <input type="number" name="year" value="{{ data.year }}" placeholder="Masalan: 2018" required>
+                </div>
+                <div class="input-group">
+                    <label>Yurgan masofasi (km)</label>
+                    <input type="number" name="mileage" value="{{ data.mileage }}" placeholder="Masalan: 85000" required>
+                </div>
+            </div>
 
-        <label>Ishlab chiqarilgan yili (Year):</label><br>
-        <input type="number" name="year" placeholder="Masalan: 2018" required><br><br>
+            <div class="row">
+                <div class="input-group">
+                    <label>Dvigatel hajmi (L)</label>
+                    <input type="number" step="0.1" name="engine" value="{{ data.engine }}" placeholder="Masalan: 1.5" required>
+                </div>
+                <div class="input-group">
+                    <label>Yoqilg'i turi</label>
+                    <select name="fuel">
+                        <option value="petrol" {% if data.fuel == 'petrol' %}selected{% endif %}>Benzin</option>
+                        <option value="gas" {% if data.fuel == 'gas' %}selected{% endif %}>Gaz / Metan</option>
+                        <option value="diesel" {% if data.fuel == 'diesel' %}selected{% endif %}>Dizel</option>
+                        <option value="electric" {% if data.fuel == 'electric' %}selected{% endif %}>Elektro</option>
+                    </select>
+                </div>
+            </div>
 
-        <label>Yurgan masofasi (Mileage - km):</label><br>
-        <input type="number" name="mileage" placeholder="Masalan: 85000" required><br><br>
+            <div class="input-group">
+                <label>Uzatmalar qutisi (Korobka)</label>
+                <div class="radio-group">
+                    <input type="radio" id="trans_manual" name="transmission" value="manual" {% if data.transmission == 'manual' %}checked{% endif %}>
+                    <label for="trans_manual">Mexanika</label>
 
-        <label>Dvigatel hajmi (Engine Size - L):</label><br>
-        <input type="number" step="0.1" name="engine_size" placeholder="Masalan: 1.5" required><br><br>
+                    <input type="radio" id="trans_auto" name="transmission" value="auto" {% if data.transmission == 'auto' %}checked{% endif %}>
+                    <label for="trans_auto">Avtomat</label>
+                </div>
+            </div>
 
-        <label>Yonilg'i turi (Fuel Type):</label><br>
-        <select name="fuel_type" required>
-            <option value="Petrol">Benzin (Petrol)</option>
-            <option value="Diesel">Dizel</option>
-            <option value="CNG">Gaz (CNG)</option>
-        </select><br><br>
+            <div class="input-group">
+                <label>Kuzov holati</label>
+                <div class="radio-group">
+                    <input type="radio" id="cond_good" name="condition" value="good" {% if data.condition == 'good' %}checked{% endif %}>
+                    <label for="cond_good">A'lo / Bo'yalmagan</label>
 
-        <label>Uzatmalar qutisi (Transmission):</label><br>
-        <select name="transmission" required>
-            <option value="Manual">Mexanika</option>
-            <option value="Automatic">Avtomat</option>
-        </select><br><br>
+                    <input type="radio" id="cond_painted" name="condition" value="painted" {% if data.condition == 'painted' %}checked{% endif %}>
+                    <label for="cond_painted">Petno / Bo'yoq bor</label>
+                </div>
+            </div>
 
-        <button type="submit">Predict</button>
+            <button type="submit" class="btn-submit">Mashina Narxini Hisoblash</button>
+        </form>
 
-    </form>
+        {% if price %}
+        <div class="result-box">
+            <h3>Tahminiy narx:</h3>
+            <span>${{ price }}</span>
+        </div>
+        {% endif %}
 
-    {% if natija %}
-        <hr>
-        <h1>Prediction Result:</h1>
-        <h2>${{ natija }}</h2>
-    {% endif %}
+        <div class="info-box">
+            <p><strong>ℹ️ Model va Narxlar Haqida Ma'lumot</strong></p>
+            <p>Machine Learning Modeli: Ushbu loyiha avtomobillar bo'yicha yig'ilgan ma'lumotlar to'plami (Car Price Dataset) asosida o'rgatilgan model yordamida ishlaydi.</p>
+        </div>
+    </div>
 
 </body>
 </html>

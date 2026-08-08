@@ -1,66 +1,44 @@
-from flask import Flask, jsonify, request
-import joblib
-import pandas as pd
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-car_model = joblib.load('mashina_modeli_pkl')
-scaler = joblib.load('scaler2.pkl')
+# Agar saqlangan modelingiz (pickle/joblib) bo'lsa, uni shu yerda yuklaysiz:
+# import joblib
+# model = joblib.load('model.pkl')
 
-ustunlar_tartibi = [
-    'car_age', 'mileage', 'engine_size', 
-    'fuel_type_Diesel', 'fuel_type_Petrol',
-    'transmission'
-]
+@app.route('/', methods=['GET', 'POST'])
+def index():
+    predicted_price = None
+    form_data = {
+        'year': '',
+        'mileage': '',
+        'engine': '',
+        'fuel': 'petrol',
+        'transmission': 'manual',
+        'condition': 'good'
+    }
 
-def mashina_narxini_bashorat_qil(car_age, mileage, engine_size, fuel_type, transmission, model, scaler, ustunlar):
-    # Kiritilgan ma'lumotlarni DataFrame shakliga keltirish
-    yangi_mashina = pd.DataFrame([{
-        'year': car_age,
-        'mileage': mileage,
-        'engine_size': engine_size,
-        'fuel_type_Diesel': 1 if fuel_type == 'Diesel' else 0,
-        'fuel_type_Petrol': 1 if fuel_type == 'Petrol' else 0,
-        'fuel_type_CNG': 1 if fuel_type == 'CNG' else 0,
-        'transmission_Manual': 1 if transmission == 'Manual' else 0,
-    }])
+    if request.method == 'POST':
+        # Formadan kelgan ma'lumotlarni qabul qilish
+        form_data['year'] = request.form.get('year')
+        form_data['mileage'] = request.form.get('mileage')
+        form_data['engine'] = request.form.get('engine')
+        form_data['fuel'] = request.form.get('fuel')
+        form_data['transmission'] = request.form.get('transmission')
+        form_data['condition'] = request.form.get('condition')
 
-    yangi_mashina[['year', 'mileage', 'engine_size']] = scaler.transform(
-        yangi_mashina[['year', 'mileage', 'engine_size']]
-    )
+        # Modelga yuborish uchun ma'lumotlarni o'zgartirish
+        year = int(form_data['year'])
+        mileage = float(form_data['mileage'])
+        engine = float(form_data['engine'])
 
-    yangi_mashina = yangi_mashina[ustunlar]
+        # === BU YERDA OZINGIZNING MODELINGIZ BILAN BASHORAT QILASIZ ===
+        # Test uchun oddiy mantiqiy hisob-kitob:
+        # prediction = model.predict([[year, mileage, engine, ...]])
+        estimated_price = 20000 - ((2026 - year) * 1000) - (mileage * 0.05)
+        predicted_price = round(max(estimated_price, 1000), 2)
 
-    
-    natija = model.predict(yangi_mashina)
-    return natija[0]
+    return render_template('index.html', price=predicted_price, data=form_data)
 
-
-@app.route('/')
-def home():
-    return "Car Price Prediction API"
-
-
-@app.route('/predict', methods=['POST'])
-def predict():
-    if request.method == 'GET':
-        return "Use a POST request with JSON data."
-
-    data = request.get_json()
-
-    natija = mashina_narxini_bashorat_qil(
-        year=data['year'],
-        mileage=data['mileage'],
-        engine_size=data['engine_size'],
-        fuel_type=data['fuel_type'],
-        transmission=data['transmission'],
-        model=car_model,
-        scaler=scaler,
-        ustunlar=ustunlar_tartibi
-    )
-
-    return jsonify({"car_price": float(natija)})
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     app.run(debug=True)
