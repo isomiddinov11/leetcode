@@ -2,9 +2,6 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# Agar saqlangan modelingiz (pickle/joblib) bo'lsa, uni shu yerda yuklaysiz:
-# import joblib
-# model = joblib.load('model.pkl')
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -27,14 +24,10 @@ def index():
         form_data['transmission'] = request.form.get('transmission')
         form_data['condition'] = request.form.get('condition')
 
-        # Modelga yuborish uchun ma'lumotlarni o'zgartirish
         year = int(form_data['year'])
         mileage = float(form_data['mileage'])
         engine = float(form_data['engine'])
 
-        # === BU YERDA OZINGIZNING MODELINGIZ BILAN BASHORAT QILASIZ ===
-        # Test uchun oddiy mantiqiy hisob-kitob:
-        # prediction = model.predict([[year, mileage, engine, ...]])
         estimated_price = 20000 - ((2026 - year) * 1000) - (mileage * 0.05)
         predicted_price = round(max(estimated_price, 1000), 2)
 
@@ -42,3 +35,4 @@ def index():
 
 if __name__ == '__main__':
     app.run(debug=True)
+    
